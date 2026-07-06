@@ -14,6 +14,7 @@ Const
 
 Var
   PInt09: Pointer;
+  tmp: ^word;
 
 {$f+}
 
@@ -24,6 +25,7 @@ var
   Port60Val: byte;
   currentXp1: byte;
   CurrentXp2: byte;
+
 
 begin
   asm
@@ -148,7 +150,7 @@ begin
         end;
     end;
 
-  If (Port60Val = 7) and Activated Then
+  If (Port60Val = 7) and Activated and (Mem[CS:$C9] = $8A) and (Mem[CS:$CA] = $A6) Then
     { Press 6 to add 1 key to inventory }
     begin
       Sound(660);
@@ -157,70 +159,22 @@ begin
       Inc(Mem[CS:$98]);
     end;
 
-  If (Port60Val = 8) and Activated Then
+  If (Port60Val = 8) and Activated and (Mem[CS:$C9] = $8A) and (Mem[CS:$CA] = $A6) Then
     { Press 7 to add gold to inventory }
     begin
       Sound(770);
       delay(10);
       nosound;
-      Inc(Mem[CS:$86]);
+      Mem[CS:$86] := 255;
+      Mem[CS:$87] := 255;
     end;
-
-  If Installed and Activated and XPDisplayActivated Then
-    Begin
-      CurrentXp1 := Mem[DS:$8E];
-      CurrentXp2 := Mem[DS:$8F];
-      for i := 0 to 25 do
-        begin
-          If i < Trunc(CurrentXp1 / 10) Then
-            begin
-              Mem[$A000:i] := $0f;
-              Mem[$A000:320 + i] := $0f;
-            end
-          Else
-            begin
-              Mem[$A000:i] := 255;
-              Mem[$A000:320 + i] := 255;
-            end;
-          If i < Trunc(CurrentXp2 / 10) Then
-            begin
-              Mem[$A000:640 + i] := $0f;
-              Mem[$A000:960 + i] := $0f;
-            end
-          Else
-            begin
-              Mem[$A000:640 + i] := 255;
-              Mem[$A000:960 + i] := 255;
-            end;
-        end;
-    End;
-
-  If Installed and Activated and InvincibilityActivated Then
-    Begin
-      Mem[CS:$90] := Mem[CS:$B2];
-      Mem[CS:$91] := Mem[CS:$B3];
-    End;
-
-  If Installed and Activated and ShieldInvincibilityActivated Then
-    Begin
-      Mem[CS:$94] := Mem[CS:$96];
-      Mem[CS:$95] := Mem[CS:$97];
-    End;
-
-  If Installed and Activated and InfiniteMagicActivated Then
-    Begin
-      Mem[CS:$AB] := Mem[CS:$B4];
-      Mem[CS:$AC] := Mem[CS:$B5];
-      Mem[CS:$AD] := Mem[CS:$B6];
-      Mem[CS:$AE] := Mem[CS:$B7];
-      Mem[CS:$AF] := Mem[CS:$B8];
-      Mem[CS:$B0] := Mem[CS:$B9];
-      Mem[CS:$B1] := Mem[CS:$BA];
-    End;
-
 end;
 
 procedure timer_int(Flags, CS, IP, AX, BX, CX, DX, SI, DI, DS, ES, BP:Word); interrupt;
+var
+  currentXp1: byte;
+  CurrentXp2: byte;
+  i: byte;
 
 begin
   If not Installed Then
@@ -229,12 +183,68 @@ begin
       SetIntVec($09, addr(kb_int));
       Installed := True;
     End;
+  If Installed and Activated and (Mem[DS:$C9] = $8A) and (Mem[DS:$CA] = $A6) Then
+    Begin
+      If XPDisplayActivated Then
+        Begin
+          CurrentXp1 := Mem[DS:$8E];
+          CurrentXp2 := Mem[DS:$8F];
+          for i := 0 to 25 do
+            begin
+              If i < Trunc(CurrentXp1 / 10) Then
+                  begin
+                  Mem[$A000:i] := $0f;
+                  Mem[$A000:320 + i] := $0f;
+                end
+              Else
+                begin
+                  Mem[$A000:i] := 0;
+                  Mem[$A000:320 + i] := 0;
+                end;
+              If i < Trunc(CurrentXp2 / 10) Then
+                begin
+                  Mem[$A000:640 + i] := $0f;
+                  Mem[$A000:960 + i] := $0f;
+                end
+              Else
+                begin
+                  Mem[$A000:640 + i] := 0;
+                  Mem[$A000:960 + i] := 0;
+                end;
+            end;
+        End;
+      If InvincibilityActivated Then
+        Begin
+          Mem[DS:$90] := Mem[DS:$B2];
+          Mem[DS:$91] := Mem[DS:$B3];
+        End;
+
+      If ShieldInvincibilityActivated Then
+        Begin
+          Mem[DS:$94] := Mem[DS:$96];
+          Mem[DS:$95] := Mem[DS:$97];
+        End;
+      If InfiniteMagicActivated Then
+        Begin
+          Mem[DS:$AB] := Mem[DS:$B4];
+          Mem[DS:$AC] := Mem[DS:$B5];
+          Mem[DS:$AD] := Mem[DS:$B6];
+          Mem[DS:$AE] := Mem[DS:$B7];
+          Mem[DS:$AF] := Mem[DS:$B8];
+          Mem[DS:$B0] := Mem[DS:$B9];
+          Mem[DS:$B1] := Mem[DS:$BA];
+        End;
+    End;
 end;
 
 {$f-}
 
 begin
+  Randomize;
   setintvec($1C, addr(timer_int));
+  tmp := addr(timer_int);
+  write(tmp^);
+  writeln('');
   writeln('Zelijat TSR Loaded!');
   writeln('Hotkeys -');
   writeln(' 1: Activate/deactivate all functions');
