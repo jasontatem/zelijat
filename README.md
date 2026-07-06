@@ -16,7 +16,7 @@ Hotkeys -
 - 4: Toggle infinite shield health on/off
 - 5: Toggle infinite magic on/off
 - 6: Add 1 key to inventory
-- 7: Add 1 gold to inventory
+- 7: Set gold to 65535
 
 For toggles 1-5, 1 beep = enabled, 2 beeps = disabled.
 
