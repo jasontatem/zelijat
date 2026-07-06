@@ -10,8 +10,8 @@ Run ZELIJAT.EXE before loading Zeliard
 
 Hotkeys -
 
-- 1: Main switch, activates / deactivates all functionality
-- 2: Toggle XP bars in top left
+- 1: Main switch, activates / deactivates all functionality (must activate before anything will work)
+- 2: Toggle XP bars in top left (1 bar per XP byte will show in top left corner)
 - 3: Toggle infinite health on/off
 - 4: Toggle infinite shield health on/off
 - 5: Toggle infinite magic on/off
