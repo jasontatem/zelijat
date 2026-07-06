@@ -14,7 +14,6 @@ Const
 
 Var
   PInt09: Pointer;
-  tmp: ^word;
 
 {$f+}
 
@@ -240,11 +239,7 @@ end;
 {$f-}
 
 begin
-  Randomize;
   setintvec($1C, addr(timer_int));
-  tmp := addr(timer_int);
-  write(tmp^);
-  writeln('');
   writeln('Zelijat TSR Loaded!');
   writeln('Hotkeys -');
   writeln(' 1: Activate/deactivate all functions');
