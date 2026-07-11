@@ -182,58 +182,59 @@ begin
       SetIntVec($09, addr(kb_int));
       Installed := True;
     End;
-  If Installed and Activated and (Mem[DS:$C9] = $8A) and (Mem[DS:$CA] = $A6) Then
-    Begin
-      If XPDisplayActivated Then
-        Begin
-          CurrentXp1 := Mem[DS:$8E];
-          CurrentXp2 := Mem[DS:$8F];
-          for i := 0 to 25 do
-            begin
-              If i < Trunc(CurrentXp1 / 10) Then
+  If (Mem[DS:$845] = $53) and (Mem[DS:$846] = $70) and (Mem[DS:$847] = $65) and (Mem[DS:$848] = $65)  Then
+    If Installed and Activated Then
+      Begin
+        If XPDisplayActivated Then
+          Begin
+            CurrentXp1 := Mem[DS:$8E];
+            CurrentXp2 := Mem[DS:$8F];
+            for i := 0 to 25 do
+              begin
+                If i < Trunc(CurrentXp1 / 10) Then
+                    begin
+                    Mem[$A000:i] := $0f;
+                    Mem[$A000:320 + i] := $0f;
+                  end
+                Else
                   begin
-                  Mem[$A000:i] := $0f;
-                  Mem[$A000:320 + i] := $0f;
-                end
-              Else
-                begin
-                  Mem[$A000:i] := 0;
-                  Mem[$A000:320 + i] := 0;
-                end;
-              If i < Trunc(CurrentXp2 / 10) Then
-                begin
-                  Mem[$A000:640 + i] := $0f;
-                  Mem[$A000:960 + i] := $0f;
-                end
-              Else
-                begin
-                  Mem[$A000:640 + i] := 0;
-                  Mem[$A000:960 + i] := 0;
-                end;
-            end;
-        End;
-      If InvincibilityActivated Then
-        Begin
-          Mem[DS:$90] := Mem[DS:$B2];
-          Mem[DS:$91] := Mem[DS:$B3];
-        End;
+                    Mem[$A000:i] := 0;
+                    Mem[$A000:320 + i] := 0;
+                  end;
+                If i < Trunc(CurrentXp2 / 10) Then
+                  begin
+                    Mem[$A000:640 + i] := $0f;
+                    Mem[$A000:960 + i] := $0f;
+                  end
+                Else
+                  begin
+                    Mem[$A000:640 + i] := 0;
+                    Mem[$A000:960 + i] := 0;
+                  end;
+              end;
+          End;
+        If InvincibilityActivated Then
+          Begin
+            Mem[DS:$90] := Mem[DS:$B2];
+            Mem[DS:$91] := Mem[DS:$B3];
+          End;
 
-      If ShieldInvincibilityActivated Then
-        Begin
-          Mem[DS:$94] := Mem[DS:$96];
-          Mem[DS:$95] := Mem[DS:$97];
-        End;
-      If InfiniteMagicActivated Then
-        Begin
-          Mem[DS:$AB] := Mem[DS:$B4];
-          Mem[DS:$AC] := Mem[DS:$B5];
-          Mem[DS:$AD] := Mem[DS:$B6];
-          Mem[DS:$AE] := Mem[DS:$B7];
-          Mem[DS:$AF] := Mem[DS:$B8];
-          Mem[DS:$B0] := Mem[DS:$B9];
-          Mem[DS:$B1] := Mem[DS:$BA];
-        End;
-    End;
+        If ShieldInvincibilityActivated Then
+          Begin
+            Mem[DS:$94] := Mem[DS:$96];
+            Mem[DS:$95] := Mem[DS:$97];
+          End;
+        If InfiniteMagicActivated Then
+          Begin
+            Mem[DS:$AB] := Mem[DS:$B4];
+            Mem[DS:$AC] := Mem[DS:$B5];
+            Mem[DS:$AD] := Mem[DS:$B6];
+            Mem[DS:$AE] := Mem[DS:$B7];
+            Mem[DS:$AF] := Mem[DS:$B8];
+            Mem[DS:$B0] := Mem[DS:$B9];
+            Mem[DS:$B1] := Mem[DS:$BA];
+          End;
+      End;
 end;
 
 {$f-}
